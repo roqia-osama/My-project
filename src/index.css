@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans-en: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans-ar: 'Noto Kufi Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+    --font-mono-num: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #0a192f;
+  }
+
+  body {
+    font-family: var(--font-sans-en);
+    background-color: #ffffff;
+    color: #0a192f;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-sans-ar);
+  }
+}
+
+.font-num {
+  font-family: var(--font-mono-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}

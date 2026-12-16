@@ -1,0 +1,381 @@
+ELECTRICITY CONSUMPTION CALCULATOR
+COMBINED SOURCE FILE — FOR RECREATING THE ORIGINAL PROJECT
+
+Instructions:
+- Each section below contains the exact relative path and text content of one original project file.
+- Recreate each file at exactly the path shown after FILE PATH.
+- Preserve the original C++ calculation logic and project structure unless a verified fix is required.
+- This bundle intentionally excludes private/code.txt and contains no creator secret value.
+- Configure CREATOR_SECRET_CODE and CPP_BACKEND_PORT as secure environment variables; never hardcode secret values.
+- Empty directories from the original archive are represented by the paths of files placed inside them.
+
+========================================================================================
+FILE PATH: README.md
+========================================================================================
+# Electricity Consumption Calculator
+By Roqia osama hassan Darwish, Intelligent Systems Engineer.
+
+## Run (Linux, or WSL on Windows)
+    sudo apt install g++ curl libsqlite3-dev
+    sh build.sh                       # downloads 2 headers, runs tests, builds
+    ./server                              # open http://localhost:8080
+Run it from the project folder.
+
+## Structure
+    src/core.hpp      validation, consumption, tariff and cost, results
+    src/main.cpp      SQLite access, API, protected video
+    db/seed.sql       countries, tariffs, appliance catalogue (sample data)
+    public/           interface (put intro.mp4 here)
+    private/          put technical.mp4 here (never served publicly)
+    tests/test.cpp    unit tests (result: "All tests passed")
+
+## Communication
+`GET /api/data` returns the catalogue and countries. `POST /api/calculate` sends
+`{country, monthDays, customPrice, items:[{name,watts,quantity,hours,days}]}` as JSON.
+C++ returns totals, per-appliance lines and tips, or `{error,index}` with status 400.
+
+## Algorithms
+kWh = watts x quantity x hours x days / 1000. The monthly total selects a band,
+each block in it is priced progressively, then the fee and VAT are added.
+Appliance cost = its share of kWh x total bill (an estimate).
+
+## Sample data for testing
+Egypt, 30 days, one 1500 W air conditioner, 8 h/day, 25 days: 300 kWh, EGP 414.
+
+## Tariffs and video access
+Add a country or tariff with rows in db/seed.sql, then restart. Verify the Egypt
+(secondary source) and Saudi figures before presenting. Libya uses a custom price.
+Technical video: press Start Calculating, enter the creator name, then the code in private/code.txt.
+Change the code by editing that file. Never share the private folder. Use HTTPS if hosted online.
+
+========================================================================================
+FILE PATH: TECHNICAL_SCRIPT.md
+========================================================================================
+# C++ presentation script
+1. "My calculation engine is in core.hpp. `Appliance` holds name, power, quantity, hours and days."
+2. "`validate` returns an error code for bad input, such as hours above 24."
+3. "`monthlyKwh` multiplies power, quantity, hours and days, then divides by 1000."
+4. "A `Tariff` has `Band`s, chosen by monthly total, each with `Block`s of prices. `billFor` prices each block, adds the fee and applies VAT."
+5. "`calculate` sums the energy, gets the bill, shares it between appliances and finds the highest one. It returns `Results`."
+6. "In main.cpp, `query` reads SQLite, `activeTariff` picks the newest tariff in effect and `loadTariff` builds a `Tariff`."
+7. "`handleCalculate` reads the JSON request, validates it, calls `calculate` and creates saving tips."
+8. "`main` loads the database, defines the API routes and protects the video: `/api/name` checks the name, `/api/verify` checks the secret code and sets a session cookie, and `/api/video` requires it.""
+
+========================================================================================
+FILE PATH: build.sh
+========================================================================================
+#!/bin/sh
+# Needs g++, curl and SQLite dev files (Ubuntu: sudo apt install g++ curl libsqlite3-dev)
+set -e
+mkdir -p third_party private
+[ -f third_party/httplib.h ] || curl -fsSL -o third_party/httplib.h https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.18.5/httplib.h
+[ -f third_party/json.hpp ] || curl -fsSL -o third_party/json.hpp https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp
+g++ -std=c++17 tests/test.cpp -o tests/run && ./tests/run
+g++ -std=c++17 -O1 -Ithird_party src/main.cpp -o server -lsqlite3 -pthread
+echo "Built. Run: ./server"
+
+========================================================================================
+FILE PATH: db/seed.sql
+========================================================================================
+CREATE TABLE countries(code TEXT, en TEXT, ar TEXT, currency TEXT);
+CREATE TABLE tariffs(id TEXT, country TEXT, effective TEXT, updated TEXT, source TEXT, vat REAL, note_en TEXT, note_ar TEXT);
+CREATE TABLE blocks(tariff TEXT, max_kwh REAL, fee REAL, up_to REAL, rate REAL);
+CREATE TABLE appliances(en TEXT, ar TEXT, watts REAL);
+INSERT INTO countries VALUES('EG','Egypt','مصر','EGP'),('SA','Saudi Arabia','السعودية','SAR'),('LY','Libya','ليبيا','LYD');
+INSERT INTO tariffs VALUES
+('EG2608','EG','2026-08-01','2026-12-16','https://egytric.com/en/blog/home-charging-electricity-bill-egypt (cites EgyptERA)',0,
+ 'Secondary source. Includes service fee; excludes stamp duty and other items.','مصدر ثانوي. يشمل رسوم خدمة العملاء ولا يشمل الدمغة والبنود الأخرى.'),
+('SA2018','SA','2018-01-01','2026-12-16','https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs',0.15,
+ 'Includes 15% VAT; excludes meter fee.','يشمل ضريبة القيمة المضافة 15٪ ولا يشمل رسوم العداد.'),
+('SA2027','SA','2027-01-01','2026-12-16','https://saudigazette.com.sa/article/665754',0.15,
+ 'Includes 15% VAT; excludes meter fee.','يشمل ضريبة القيمة المضافة 15٪ ولا يشمل رسوم العداد.');
+INSERT INTO blocks VALUES
+('EG2608',50,1,50,0.68),
+('EG2608',100,2,50,0.68),('EG2608',100,2,100,0.98),
+('EG2608',200,6,200,1.15),
+('EG2608',350,11,200,1.15),('EG2608',350,11,350,1.73),
+('EG2608',650,15,200,1.15),('EG2608',650,15,350,1.73),('EG2608',650,15,650,2.14),
+('EG2608',1000,25,1000,2.41),
+('EG2608',1e12,40,1e12,2.74),
+('SA2018',1e12,0,6000,0.18),('SA2018',1e12,0,1e12,0.30),
+('SA2027',1e12,0,6000,0.21),('SA2027',1e12,0,1e12,0.33);
+INSERT INTO appliances VALUES('Air Conditioner','مكيف',1500),('Refrigerator','ثلاجة',150),('Television','تلفزيون',100),
+('Washing Machine','غسالة',500),('Microwave','ميكروويف',1200),('Electric Oven','فرن كهربائي',2000),('Electric Heater','دفاية',1500),
+('Fan','مروحة',70),('Water Heater','سخان مياه',2000),('Laptop','حاسوب محمول',65),('Desktop Computer','حاسوب مكتبي',250),
+('Lighting','إضاءة',10),('Electric Iron','مكواة',1200),('Dishwasher','غسالة أطباق',1500),('Water Pump','مضخة مياه',750);
+
+========================================================================================
+FILE PATH: public/index.html
+========================================================================================
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electricity Consumption Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&family=Readex+Pro:wght@300;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--navy:#14285a;--baby:#bfe0f7;--pink:#f8cdda}
+*{box-sizing:border-box}body{margin:0;font:300 16px/1.6 'Readex Pro',sans-serif;color:var(--navy);background:#fff}
+header,footer{background:var(--navy);color:#fff;padding:12px 5%;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+header a{color:var(--baby);margin-inline-end:10px}main{max-width:900px;margin:auto;padding:24px 5%}
+h1,h2{font-family:'El Messiri',serif;line-height:1.25}h1{font-size:2.3rem}
+.me{background:var(--pink);color:var(--navy);padding:2px 12px;border-radius:20px}
+button,.btn{background:var(--navy);color:#fff;border:0;border-radius:24px;padding:10px 22px;font:500 1rem 'Readex Pro';cursor:pointer;text-decoration:none;display:inline-block;margin:4px 0}
+.card{border:2px solid var(--baby);border-radius:14px;padding:14px;margin:12px 0}
+input,select{font:inherit;padding:8px;border:1px solid var(--navy);border-radius:8px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+video{width:100%;background:var(--baby);border-radius:14px}.scroll{overflow-x:auto}td,th{border-bottom:1px solid var(--baby);padding:6px;text-align:start}
+.big{font-size:2rem;font-weight:500}#err{color:#a3123f;font-weight:500}
+</style></head><body>
+<header><b>⚡ <span data-t="title"></span> <span class="me">Roqia osama hassan Darwish, Intelligent Systems Engineer</span></b>
+<nav><a href="#home" data-t="home"></a><a href="#country" data-t="country"></a><a href="#pick" data-t="pick"></a><a href="#usage" data-t="usage"></a><button id="lang"></button></nav></header>
+<main><p id="err" role="alert"></p><div id="view"></div></main>
+<footer><span data-t="note"></span><span class="me">Roqia osama hassan Darwish, Intelligent Systems Engineer</span></footer>
+<script>
+const T={en:{yourName:'Your name',code:'Verification code',back:'Back',video:'Technical video',wrong:'Wrong code.',locked:'Too many attempts. Restart the server.',noVideo:'The video could not be loaded.',title:'Electricity Consumption Calculator',home:'Home',country:'Country',pick:'Appliances',usage:'Usage',start:'Start Calculating',hero:'Know your bill before it arrives',why:'Estimate your home’s monthly electricity use and cost, appliance by appliance.',how:'How it works: choose your country, pick your appliances, enter their use, then read your results.',custom:'Add your own appliance',add:'Add',name:'Appliance name',watts:'Power (W)',quantity:'Quantity',hours:'Hours per day',days:'Days per month',month:'Days in this month',price:'Custom price per kWh (optional)',remove:'Remove',calc:'Calculate',next:'Continue',none:'No verified tariff. Enter your price per kWh on the Usage page.',note:'Results are estimates, not official invoices.',total:'Monthly consumption',bill:'Estimated bill',top:'Highest consumer',cost:'Estimated cost',share:'Cost per appliance is its share of energy, an estimate under tiered tariffs.',customUsed:'Your custom price; no taxes or fees included.',source:'Source',from:'Effective',checked:'Checked',tips:'Saving tips',heavy:'uses high power for long hours. Reduce its running time.',topTip:'One hour less per day of this appliance saves about',standby:'Switch devices off at the socket when unused and use LED lighting.',e_name:'Enter a name.',e_watts:'Power must be above zero.',e_quantity:'Quantity must be a positive whole number.',e_hours:'Hours must be above 0 and at most 24.',e_days:'Days must fit within the month.',e_empty:'Select at least one appliance.',e_price:'Enter a price per kWh.',e_request:'Check your inputs and try again.'},
+ar:{yourName:'اسمك',code:'كود التحقق',back:'رجوع',video:'الفيديو التقني',wrong:'الكود غير صحيح.',locked:'محاولات كثيرة. أعد تشغيل السيرفر.',noVideo:'تعذر تحميل الفيديو.',title:'حاسبة استهلاك الكهرباء',home:'الرئيسية',country:'الدولة',pick:'الأجهزة',usage:'الاستخدام',start:'ابدأ الحساب',hero:'اعرف فاتورتك قبل وصولها',why:'قدّر استهلاك منزلك الشهري من الكهرباء وتكلفته لكل جهاز.',how:'طريقة العمل: اختر دولتك، ثم أجهزتك، وأدخل استخدامها، ثم اطّلع على النتائج.',custom:'أضف جهازك الخاص',add:'إضافة',name:'اسم الجهاز',watts:'القدرة (واط)',quantity:'العدد',hours:'ساعات التشغيل يوميًا',days:'أيام التشغيل شهريًا',month:'عدد أيام الشهر',price:'سعر مخصص للكيلوواط ساعة (اختياري)',remove:'حذف',calc:'احسب',next:'متابعة',none:'لا توجد تعرفة موثقة. أدخل سعر الكيلوواط ساعة في صفحة الاستخدام.',note:'النتائج تقديرية وليست فواتير رسمية.',total:'الاستهلاك الشهري',bill:'الفاتورة التقديرية',top:'الأعلى استهلاكًا',cost:'التكلفة التقديرية',share:'تكلفة كل جهاز تقديرية حسب نصيبه من الطاقة، خاصة مع الشرائح.',customUsed:'سعرك المخصص دون ضرائب أو رسوم.',source:'المصدر',from:'سارية من',checked:'تاريخ المراجعة',tips:'نصائح التوفير',heavy:'قدرته عالية ويعمل ساعات طويلة. قلّل مدة تشغيله.',topTip:'تقليل ساعة يوميًا من هذا الجهاز يوفر تقريبًا',standby:'افصل الأجهزة غير المستخدمة من المقبس واستخدم إضاءة LED.',e_name:'أدخل الاسم.',e_watts:'يجب أن تكون القدرة أكبر من صفر.',e_quantity:'يجب أن يكون العدد صحيحًا موجبًا.',e_hours:'الساعات أكبر من 0 ولا تتجاوز 24.',e_days:'يجب أن تقع الأيام ضمن الشهر.',e_empty:'اختر جهازًا واحدًا على الأقل.',e_price:'أدخل سعر الكيلوواط ساعة.',e_request:'راجع المدخلات وحاول مجددًا.'}};
+let userName='',step='name',lang='en',data={appliances:[],countries:[]},country='EG',items=[],res=null,price='',monthDays=30,charts=[];
+const $=s=>document.querySelector(s),t=k=>T[lang][k],f=n=>n.toLocaleString(lang,{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=n=>{const a=data.appliances.find(x=>x.en===n);return a?a[lang]:n},label=n=>esc(plain(n));
+const field=(k,v,attr,type='number')=>`<label>${t(k)}<input type="${type}" step="any" value="${esc(v)}" ${attr}></label>`;
+function add(n,w){items.push({name:n,watts:w,quantity:1,hours:1,days:monthDays});render()}
+function custom(){const n=$('#cn').value.trim(),w=+$('#cw').value;if(!n||!(w>0))return $('#err').textContent=t(n?'e_watts':'e_name');add(n,w)}
+const list=()=>items.map((a,i)=>`<div class="card"><b>${label(a.name)}</b> (${f(+a.watts)} W) <button onclick="items.splice(${i},1);render()">${t('remove')}</button></div>`).join('');
+const info=x=>`${esc(x['note_'+lang])}<br>${t('from')}: ${x.effective}. ${t('checked')}: ${x.updated}<br>${t('source')}: ${esc(x.source)}`;
+async function sendName(){const n=$('#un').value.trim();if(!n)return $('#err').textContent=t('e_name');
+const who=await(await fetch('/api/name',{method:'POST',body:n})).text();if(who==='creator')step='code';else{userName=n;step='done'}render()}
+async function sendCode(){const r=await fetch('/api/verify',{method:'POST',body:$('#vc').value.trim()});
+if(!r.ok)return $('#err').textContent=t(r.status===429?'locked':'wrong');userName='Roqia';step='done';location.hash='video'}
+const gate=()=>step==='code'?`<h2>${t('code')}</h2>${field('code','','id="vc" autocomplete="off"','password')}<button onclick="sendCode()">${t('next')}</button> <button onclick="step='name';render()">${t('back')}</button>`:`<h2>${t('yourName')}</h2>${field('yourName','','id="un"','text')}<button onclick="sendName()">${t('next')}</button>`;
+const pages={
+video:()=>`<h2>${t('video')}</h2><video controls src="/api/video" onerror="document.querySelector('#err').textContent=t('noVideo')"></video><a class="btn" href="#country">${t('next')}</a>`,
+home:()=>`<h1>${t('hero')}</h1><p>${t('why')}</p><a class="btn" href="#country">${t('start')}</a><video controls src="intro.mp4"></video><p class="card">${t('how')}</p><p class="me">Roqia osama hassan Darwish, Intelligent Systems Engineer</p>`,
+country:()=>{if(!userName)return gate();const c=data.countries.find(c=>c.code===country);if(!c)return'';const x=c.tariff;return`<h2>${t('country')}</h2><select onchange="country=this.value;price='';render()">${data.countries.map(c=>`<option value="${c.code}" ${c.code===country?'selected':''}>${c[lang]} (${c.currency})</option>`).join('')}</select><div class="card">${x?info(x):t('none')}</div><a class="btn" href="#pick">${t('next')}</a>`},
+pick:()=>`<h2>${t('pick')}</h2><div class="grid">${data.appliances.map((a,i)=>`<button onclick="add(data.appliances[${i}].en,${a.watts})">+ ${a[lang]}</button>`).join('')}</div><div class="card"><h2>${t('custom')}</h2>${field('name','','id="cn"','text')}${field('watts','','id="cw"')}<button onclick="custom()">${t('add')}</button></div>${list()}<a class="btn" href="#usage">${t('next')}</a>`,
+usage:()=>`<h2>${t('usage')}</h2>${field('month',monthDays,'min="28" max="31" onchange="monthDays=+this.value"')}${items.map((a,i)=>`<div class="card"><b>${label(a.name)}</b><div class="grid">${['name','watts','quantity','hours','days'].map(k=>field(k,a[k],`onchange="items[${i}].${k}=${k==='name'?'this.value':'+this.value'}"`,k==='name'?'text':'number')).join('')}</div><button onclick="items.splice(${i},1);render()">${t('remove')}</button></div>`).join('')}${field('price',price,'onchange="price=this.value"')}<button onclick="calc()">${t('calc')}</button>`,
+results:()=>{if(!res)return'';const c=data.countries.find(c=>c.code===res.country),m=n=>f(n)+' '+c.currency;return`<div class="grid"><div class="card">${t('total')}<div class="big">${f(res.totalKwh)} kWh</div></div><div class="card">${t('bill')} (${c[lang]})<div class="big">${m(res.totalCost)}</div></div><div class="card">${t('top')}<div class="big">${label(res.lines[res.highest].name)}</div></div></div><div class="card">${res.custom?t('customUsed'):info(res.tariff)}<br>${t('note')} ${t('share')}</div><div class="scroll"><table><tr>${['name','watts','quantity','hours','days'].map(k=>`<th>${t(k)}</th>`).join('')}<th>kWh</th><th>${t('cost')}</th></tr>${res.lines.map(l=>`<tr><td>${label(l.name)}</td>${[l.watts,l.quantity,l.hours,l.days,l.kwh].map(v=>`<td>${f(v)}</td>`).join('')}<td>${m(l.cost)}</td></tr>`).join('')}</table></div><canvas id="bar"></canvas><canvas id="pie"></canvas><h2>${t('tips')}</h2><ul>${res.tips.map(x=>`<li>${x.code==='heavy'?label(x.name)+' '+t('heavy'):x.code==='top'?t('topTip')+' '+m(x.saving)+' ('+label(x.name)+')':t('standby')}</li>`).join('')}</ul>`}};
+async function calc(){const r=await fetch('/api/calculate',{method:'POST',body:JSON.stringify({country,monthDays,customPrice:+price||0,items})}),j=await r.json();
+if(!r.ok){$('#err').textContent=(j.index!==undefined?'#'+(j.index+1)+': ':'')+t('e_'+j.error);return}res={...j,country};location.hash='results'}
+function render(){let p=location.hash.slice(1)||'home';if(!userName&&['pick','usage','results','video'].includes(p))p='country';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#lang').textContent=lang==='en'?'العربية':'English';$('#err').textContent='';
+charts.forEach(c=>c.destroy());charts=[];$('#view').innerHTML=(pages[p]||pages.home)();
+if(p==='results'&&res&&window.Chart){const names=res.lines.map(l=>plain(l.name)),colors=['#14285a','#8cc7ee','#f8cdda','#4a68a8','#bfe0f7'];
+charts=[['bar',res.lines.map(l=>l.kwh),'kWh'],['pie',res.lines.map(l=>+(l.share*100).toFixed(1)),'%']].map(([type,d,u])=>new Chart($('#'+type),{type,data:{labels:names,datasets:[{label:u,data:d,backgroundColor:colors}]}}))}}
+$('#lang').onclick=()=>{lang=lang==='en'?'ar':'en';render()};onhashchange=render;
+fetch('/api/data').then(r=>r.json()).then(d=>{data=d;render()});render();
+</script></body></html>
+
+========================================================================================
+FILE PATH: src/core.hpp
+========================================================================================
+// Calculation engine: validation, consumption, tariffs, results. No web or database code.
+#pragma once
+#include <string>
+#include <vector>
+#include <cmath>
+
+struct Appliance { std::string name; double watts; double quantity; double hours; int days; };
+struct Block { double upTo; double rate; };
+struct Band  { double maxKwh; double fee; std::vector<Block> blocks; }; // chosen by monthly total
+struct Tariff { std::vector<Band> bands; double vat = 0; };
+struct Line { Appliance a; double kwh; double share; double cost; };
+struct Results { std::vector<Line> lines; double totalKwh = 0, totalCost = 0; size_t highest = 0; };
+
+// Returns "" when valid, otherwise an error code that the interface translates.
+inline std::string validate(const Appliance& a, int monthDays) {
+    if (a.name.empty()) return "name";
+    if (!std::isfinite(a.watts) || a.watts <= 0) return "watts";
+    if (!std::isfinite(a.quantity) || a.quantity < 1 || a.quantity != std::floor(a.quantity)) return "quantity";
+    if (!std::isfinite(a.hours) || a.hours <= 0 || a.hours > 24) return "hours";
+    if (a.days < 1 || a.days > monthDays) return "days";
+    return "";
+}
+inline double monthlyKwh(const Appliance& a) { return a.watts * a.quantity * a.hours * a.days / 1000.0; }
+
+inline double billFor(double kwh, const Tariff& t) {
+    if (kwh <= 0 || t.bands.empty()) return 0;
+    const Band* band = &t.bands.back();
+    for (const auto& b : t.bands) if (kwh <= b.maxKwh) { band = &b; break; }
+    double cost = band->fee, previous = 0;
+    for (const auto& block : band->blocks) {
+        if (kwh > previous) cost += (std::fmin(kwh, block.upTo) - previous) * block.rate;
+        previous = block.upTo;
+    }
+    return cost * (1 + t.vat);
+}
+
+inline Results calculate(const std::vector<Appliance>& items, const Tariff& t) {
+    Results r;
+    for (const auto& a : items) {
+        r.lines.push_back({a, monthlyKwh(a), 0, 0});
+        r.totalKwh += r.lines.back().kwh;
+    }
+    r.totalCost = billFor(r.totalKwh, t);
+    for (size_t i = 0; i < r.lines.size(); ++i) {
+        Line& l = r.lines[i];
+        l.share = r.totalKwh > 0 ? l.kwh / r.totalKwh : 0;
+        l.cost = l.share * r.totalCost;          // proportional estimate
+        if (l.kwh > r.lines[r.highest].kwh) r.highest = i;
+    }
+    return r;
+}
+
+========================================================================================
+FILE PATH: src/main.cpp
+========================================================================================
+// Backend: database access, HTTP API and the protected video page.
+#include "core.hpp"
+#include "httplib.h"
+#include "json.hpp"
+#include <sqlite3.h>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+#include <random>
+#include <cctype>
+using json = nlohmann::json;
+static sqlite3* db;
+
+// Runs a query with one optional text parameter; each row becomes a JSON object.
+static json query(const std::string& sql, const std::string& arg = "") {
+    sqlite3_stmt* s; json rows = json::array();
+    if (sqlite3_prepare_v2(db, sql.c_str(), -1, &s, nullptr) != SQLITE_OK) throw std::runtime_error(sqlite3_errmsg(db));
+    if (sqlite3_bind_parameter_count(s)) sqlite3_bind_text(s, 1, arg.c_str(), -1, SQLITE_TRANSIENT);
+    while (sqlite3_step(s) == SQLITE_ROW) {
+        json row;
+        for (int i = 0; i < sqlite3_column_count(s); ++i) {
+            const char* k = sqlite3_column_name(s, i);
+            if (sqlite3_column_type(s, i) == SQLITE_TEXT) row[k] = (const char*)sqlite3_column_text(s, i);
+            else row[k] = sqlite3_column_double(s, i);
+        }
+        rows.push_back(row);
+    }
+    sqlite3_finalize(s);
+    return rows;
+}
+// Newest tariff of a country that is already in effect.
+static json activeTariff(const std::string& code) {
+    json r = query("SELECT * FROM tariffs WHERE country=? AND effective<=date('now') ORDER BY effective DESC LIMIT 1", code);
+    return r.empty() ? json() : r[0];
+}
+static Tariff loadTariff(const json& info) {
+    Tariff t; t.vat = info["vat"];
+    for (auto& r : query("SELECT * FROM blocks WHERE tariff=? ORDER BY max_kwh, up_to", info["id"].get<std::string>())) {
+        if (t.bands.empty() || t.bands.back().maxKwh != r["max_kwh"].get<double>()) t.bands.push_back({r["max_kwh"], r["fee"], {}});
+        t.bands.back().blocks.push_back({r["up_to"], r["rate"]});
+    }
+    return t;
+}
+static json handleCalculate(const json& in) {
+    int monthDays = in.at("monthDays");
+    if (monthDays < 28 || monthDays > 31) return {{"error", "days"}};
+    std::vector<Appliance> items;
+    for (auto& i : in.at("items")) {
+        Appliance a{i.at("name"), i.at("watts"), i.at("quantity"), i.at("hours"), 0};
+        double days = i.at("days");
+        a.days = (days == std::floor(days) && days >= 1 && days <= 31) ? (int)days : 0;
+        std::string e = validate(a, monthDays);
+        if (!e.empty()) return {{"error", e}, {"index", items.size()}};
+        items.push_back(a);
+    }
+    if (items.empty()) return {{"error", "empty"}};
+    json info = activeTariff(in.at("country"));
+    double custom = in.value("customPrice", 0.0);
+    Tariff t;
+    if (custom > 0) t.bands.push_back({1e12, 0, {{1e12, custom}}});
+    else if (!info.is_null()) t = loadTariff(info);
+    else return {{"error", "price"}};
+
+    Results r = calculate(items, t);
+    json out{{"totalKwh", r.totalKwh}, {"totalCost", r.totalCost}, {"highest", r.highest},
+             {"custom", custom > 0}, {"tariff", custom > 0 ? json() : info}, {"tips", json::array()}};
+    for (auto& l : r.lines) {
+        out["lines"].push_back({{"name", l.a.name}, {"watts", l.a.watts}, {"quantity", l.a.quantity},
+            {"hours", l.a.hours}, {"days", l.a.days}, {"kwh", l.kwh}, {"share", l.share}, {"cost", l.cost}});
+        if (l.a.watts >= 1000 && l.a.hours >= 4) out["tips"].push_back({{"code", "heavy"}, {"name", l.a.name}});
+    }
+    // Saving if the biggest consumer runs one hour less per day.
+    const Line& top = r.lines[r.highest];
+    double saved = top.kwh * std::fmin(1.0, top.a.hours) / top.a.hours;
+    out["tips"].push_back({{"code", "top"}, {"name", top.a.name}, {"saving", r.totalCost - billFor(r.totalKwh - saved, t)}});
+    out["tips"].push_back({{"code", "standby"}});
+    return out;
+}
+static std::string slurp(const std::string& path) {
+    std::ifstream f(path, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str();
+}
+int main() {
+    if (sqlite3_open(":memory:", &db) || sqlite3_exec(db, slurp("db/seed.sql").c_str(), 0, 0, 0)) {
+        std::cerr << "Database error: " << sqlite3_errmsg(db) << "\n"; return 1;
+    }
+    httplib::Server app;
+    app.set_mount_point("/", "public");                    // private/ is never mounted
+    app.set_payload_max_length(100000);
+    app.Get("/api/data", [](const httplib::Request&, httplib::Response& res) {
+        json out{{"appliances", query("SELECT * FROM appliances")}, {"countries", query("SELECT * FROM countries")}};
+        for (auto& c : out["countries"]) c["tariff"] = activeTariff(c["code"]);
+        res.set_content(out.dump(), "application/json");
+    });
+    app.Post("/api/calculate", [](const httplib::Request& req, httplib::Response& res) {
+        json out;
+        try { out = handleCalculate(json::parse(req.body)); }
+        catch (const std::exception&) { out = {{"error", "request"}}; }
+        if (out.contains("error")) res.status = 400;
+        res.set_content(out.dump(), "application/json");
+    });
+    // Creator check: name, then a secret code from private/code.txt. The video needs the session cookie.
+    static std::string session;
+    static int failures = 0;
+    app.Post("/api/name", [](const httplib::Request& req, httplib::Response& res) {
+        std::string name;
+        for (unsigned char c : req.body) if (!std::isspace(c)) name += (char)std::tolower(c);
+        res.set_content(name == "roqiaosamahassandarwish" ? "creator" : "user", "text/plain");
+    });
+    app.Post("/api/verify", [](const httplib::Request& req, httplib::Response& res) {
+        std::string code;
+        std::ifstream("private/code.txt") >> code;
+        if (failures >= 5) { res.status = 429; return; }        // locked until restart
+        if (code.empty() || req.body != code) { ++failures; res.status = 401; return; }
+        failures = 0;
+        std::random_device rd;
+        session = "s=";
+        for (int i = 0; i < 8; ++i) session += std::to_string(rd());
+        res.set_header("Set-Cookie", session + "; HttpOnly; SameSite=Strict; Path=/");
+    });
+    app.Get("/api/video", [](const httplib::Request& req, httplib::Response& res) {
+        if (session.empty() || req.get_header_value("Cookie").find(session) == std::string::npos) { res.status = 401; return; }
+        std::string v = slurp("private/technical.mp4");
+        if (v.empty()) { res.status = 404; return; }
+        res.set_header("Cache-Control", "no-store");
+        res.set_content(v, "video/mp4");
+    });
+    std::cout << "Open http://localhost:8080\n";
+    app.listen("127.0.0.1", 8080);
+}
+
+========================================================================================
+FILE PATH: tests/test.cpp
+========================================================================================
+#include "../src/core.hpp"
+#include <cassert>
+#include <iostream>
+static bool near(double a, double b) { return std::fabs(a - b) < 0.01; }
+int main() {
+    Appliance ac{"AC", 1500, 2, 6, 25}, tv{"TV", 100, 1, 5, 30};
+    assert(near(monthlyKwh(ac), 450));                       // single, quantity
+    assert(near(monthlyKwh(tv), 15));                        // hours and days
+    Tariff flat{{{1e12, 0, {{1e12, 2}}}}, 0};
+    Results r = calculate({tv, ac}, flat);                   // multiple appliances
+    assert(near(r.totalKwh, 465) && near(r.totalCost, 930) && r.highest == 1);
+    assert(near(r.lines[0].cost + r.lines[1].cost, 930));
+    assert(validate(ac, 30).empty());                        // invalid inputs
+    assert(validate({"x", 0, 1, 1, 1}, 30) == "watts");
+    assert(validate({"x", 1, 1.5, 1, 1}, 30) == "quantity");
+    assert(validate({"x", 1, 1, 25, 1}, 30) == "hours");
+    assert(validate({"x", 1, 1, 1, 29}, 28) == "days");
+    Tariff eg{{{350, 11, {{200, 1.15}, {350, 1.73}}}, {650, 15, {{200, 1.15}, {350, 1.73}, {650, 2.14}}},
+               {1000, 25, {{1000, 2.41}}}}, 0};              // brackets
+    assert(near(billFor(300, eg), 414) && near(billFor(550, eg), 932.5) && near(billFor(651, eg), 1593.91));
+    Tariff sa{{{1e12, 0, {{6000, 0.18}, {1e12, 0.30}}}}, 0.15};
+    assert(near(billFor(8000, sa), 1932));
+    std::cout << "All tests passed\n";
+}

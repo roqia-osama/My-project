@@ -1,0 +1,25 @@
+ELECTRICITY CONSUMPTION CALCULATOR — TECHNICAL ARCHITECTURE OVERVIEW
+Creator: Roqia Osama Hassan Darwish | Intelligent Systems Engineer
+Tagline: Smart Energy. Better Living.
+
+1. Integrated Calculation Core Engine (src/core.hpp & src/core.cpp):
+   - Core Structures: Appliance, Block, Band, Tariff, Line, Results.
+   - Core Functions:
+     * validate(a, monthDays): validates name, wattage (> 0), integer quantity (>= 1),
+       daily hours (0 < h <= 24), and days (1 <= d <= monthDays, leap-year aware).
+     * monthlyKwh(a): computes watts * quantity * hours * days / 1000.0.
+     * billFor(kwh, t): selects the Band matching total monthly kWh, sums progressive
+       Block slices plus band fixed fee, and applies VAT * (1 + t.vat).
+     * calculate(items, t): aggregates totalKwh, computes totalCost via billFor(),
+       allocates proportional appliance share and estimated cost, and identifies highest.
+   - ecc::calculateDetailed() wraps the core engine with bilingual validation errors,
+     block-by-block breakdown, custom price support, and server-generated saving tips.
+
+2. Parameterized SQLite3 Persistence (src/sqlite_db.hpp, db/schema.sql, db/seed.sql):
+   - Uses countries, tariffs, blocks, appliances (15 predefined devices), and creator_credentials.
+   - activeTariff() selects the newest tariff where effective <= date('now') via parameterized SQL.
+
+3. Creator Authentication & Protected Video (src/authentication.hpp/.cpp, src/main.cpp):
+   - PBKDF2-HMAC-SHA256 (100,000 iterations), constant-time comparison, 256-bit CSPRNG
+     sessions from /dev/urandom, per-IP rate limiting (429), CSRF checks, and private MP4
+     streaming/download isolated inside /private/ outside public/ and dist/.

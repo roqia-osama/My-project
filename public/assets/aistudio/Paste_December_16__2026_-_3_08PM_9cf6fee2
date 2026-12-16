@@ -1,0 +1,1023 @@
+MASTER PROMPT — Electricity Consumption Calculator
+
+Complete Website Development, C++ Backend, Security, Videos, Testing & Deployment
+
+You are acting as a senior full-stack software engineer, C++ backend developer, UI/UX designer, software architect, security engineer, and QA tester.
+
+Your task is to transform my existing C++ project into a complete, professional, fully functional, responsive website called:
+
+Electricity Consumption Calculator
+
+Tagline: Smart Energy. Better Living.
+
+This is a real software project, not a UI mockup or a demonstration with fake functionality.
+
+I will provide my existing C++ source code, technical project video script, and introductory video script. Treat these materials as the foundation of the project.
+
+Your responsibility is to understand the existing code, improve it where necessary, complete missing functionality, build the entire website, create the required videos, test everything, and prepare the project for local execution and online deployment.
+
+---
+
+1. MOST IMPORTANT TECHNICAL REQUIREMENT: C++
+
+The core of this project MUST remain C++.
+
+All essential calculations, business logic, backend processing, tariff calculations, input validation, data processing, and any additional backend functionality that is reasonably suitable for C++ must be implemented in C++.
+
+You are allowed to:
+
+- Modify the existing C++ code.
+- Refactor or reorganize its structure.
+- Add new C++ classes, structures, functions, and files.
+- Improve algorithms and implementation.
+- Fix bugs and security vulnerabilities.
+- Replace inefficient implementation choices with better C++ solutions.
+
+However, all modifications must preserve the intended mathematical logic and produce correct, consistent results.
+
+Do not move the core calculation engine or essential business logic to JavaScript, Python, or another programming language.
+
+HTML, CSS, and JavaScript may be used for:
+
+- Frontend development.
+- Website styling and layout.
+- User interactions.
+- Language switching.
+- Displaying results received from the C++ backend.
+- Rendering charts and visualizations.
+- Other frontend-only tasks.
+
+JavaScript must not independently calculate the main electricity consumption or electricity bill.
+
+The frontend must communicate with the C++ backend through a properly designed API.
+
+If additional backend functionality is needed, implement it in C++ whenever reasonably possible.
+
+Use a suitable C++ HTTP framework, such as Crow or cpp-httplib, depending on compatibility and maintainability.
+
+Keep the architecture understandable, organized, and appropriate for a first-year engineering student. Avoid unnecessary enterprise-level complexity.
+
+---
+
+2. PROJECT IDENTITY AND DESIGN
+
+Project name:
+
+Electricity Consumption Calculator
+
+Tagline:
+
+Smart Energy. Better Living.
+
+Creator:
+
+Roqia Osama Hassan Darwish
+
+Professional title:
+
+Intelligent Systems Engineer
+
+Create a consistent, modern, polished visual identity across the website, introductory video, and technical video.
+
+Color palette
+
+- Navy Blue: Primary color.
+- Baby Blue: Secondary color.
+- White: Main background and clean content areas.
+- Baby Pink: Very subtle accents, particularly around my name and personal/professional identity.
+
+Navy Blue must remain the dominant visual identity.
+
+Baby Pink must be used carefully and sparingly. Do not let it dominate the interface.
+
+The overall design should communicate:
+
+- Modern engineering.
+- Intelligence and precision.
+- Simplicity.
+- Trustworthiness.
+- Professionalism.
+
+Use clean typography, balanced spacing, elegant cards, smooth but restrained transitions, and clear visual hierarchy.
+
+The design must look professional rather than like a generic template.
+
+---
+
+3. WEBSITE STRUCTURE
+
+Build a complete website with the following sections.
+
+A. Home Page
+
+The home page must include:
+
+1. A professional navigation bar.
+2. Project name and logo/visual identity.
+3. Language switcher.
+4. A welcoming introduction explaining the website's purpose.
+5. The public introductory video.
+6. A clear and prominent "Start Calculating" button.
+7. A short explanation of how the calculator works.
+8. A section introducing the main features.
+9. My personal project information:
+   - Roqia Osama Hassan Darwish
+   - Intelligent Systems Engineer
+10. The project tagline:
+
+- Smart Energy. Better Living.
+
+The introductory video must be visible to all website visitors.
+
+B. Calculator Page
+
+Create a practical and intuitive calculator interface.
+
+Users should be able to select their country, add multiple electrical appliances, enter their usage details, edit or remove appliances, and calculate their estimated monthly electricity consumption and cost.
+
+The calculator must be fully connected to the C++ backend.
+
+C. Results Page
+
+Display the calculation results in a clear, visually organized, professional dashboard.
+
+Include detailed consumption information, estimated cost, appliance comparisons, and charts.
+
+D. Creator-Only Technical Video Access
+
+Create a separate protected area for the technical project video.
+
+This area must be accessible only to me after proper authentication.
+
+It must never appear as a public video or be accessible to ordinary website visitors.
+
+---
+
+4. LANGUAGE SUPPORT
+
+The website must support both:
+
+- English.
+- Arabic.
+
+Provide a clear language switcher.
+
+The user must be able to choose Arabic only or English only. Do not force users to view both languages simultaneously.
+
+When Arabic is selected:
+
+- All website text must switch to Arabic.
+- Navigation labels must switch to Arabic.
+- Buttons, instructions, validation messages, errors, tables, results, chart labels, tips, and notifications must switch to Arabic.
+- The layout must switch to RTL (right-to-left).
+- Text alignment and component positioning must be appropriate for Arabic.
+
+When English is selected:
+
+- All website content must switch to English.
+- The layout must switch to LTR (left-to-right).
+
+Do not leave untranslated interface elements.
+
+Language switching must work throughout the entire website, including dynamically generated calculation results.
+
+Use a consistent translation system rather than duplicating entire pages.
+
+---
+
+5. COUNTRY SELECTION AND ELECTRICITY TARIFFS
+
+Initially support these countries:
+
+1. Egypt.
+2. Saudi Arabia.
+3. Libya.
+
+Design the tariff system so additional countries can be added later without rewriting the entire application.
+
+Each country must have:
+
+- Its applicable currency.
+- Its residential electricity tariff.
+- Applicable consumption bands or blocks, where relevant.
+- Any applicable VAT or additional charges, when verified.
+- Tariff effective date.
+- A reliable source or official reference.
+- Clear assumptions about what is included in the estimated bill.
+
+Important accuracy requirement:
+
+Do not invent electricity prices or present unverified prices as official.
+
+Use reliable, preferably official, sources to obtain the applicable residential tariffs.
+
+Clearly distinguish between verified official tariff data and user-entered custom prices.
+
+If a tariff cannot be reliably verified, allow the user to enter a custom price instead of presenting fabricated information.
+
+The system should be designed so tariff data can be updated without changing the core calculation logic.
+
+Clearly state that the displayed bill is an estimate, not an official electricity bill.
+
+Explain whether fixed charges, taxes, VAT, or other fees are included or excluded.
+
+---
+
+6. APPLIANCE SELECTION
+
+Provide a predefined appliance catalog containing:
+
+- Air Conditioner
+- Refrigerator
+- Television
+- Washing Machine
+- Microwave
+- Electric Oven
+- Electric Heater
+- Fan
+- Water Heater
+- Laptop
+- Desktop Computer
+- Lighting
+- Electric Iron
+- Dishwasher
+- Water Pump
+
+Users must be able to select multiple appliances.
+
+Also provide an option to add a custom appliance if it is not available in the catalog.
+
+For each appliance, collect:
+
+1. Appliance Name.
+2. Power Rating (Watts).
+3. Quantity.
+4. Operating Hours per Day.
+5. Operating Days per Month.
+
+Example:
+
+Appliance: Air Conditioner
+Power Rating: 1500 W
+Quantity: 2
+Operating Hours per Day: 6
+Operating Days per Month: 25
+
+Allow users to group identical appliances into one entry using the Quantity field.
+
+If appliances have different power ratings or usage patterns, they should be entered separately.
+
+Users must be able to:
+
+- Add appliances.
+- Edit appliance details.
+- Remove appliances.
+- Review their entries before calculation.
+
+The interface must make this process easy, even for users with limited technical knowledge.
+
+---
+
+7. INPUT VALIDATION
+
+Implement all essential validation in the C++ backend.
+
+At minimum:
+
+- Power rating must be greater than zero.
+- Quantity must be a positive integer.
+- Operating hours must be greater than zero and no more than 24.
+- Operating days must be at least 1.
+- Operating days must not exceed the number of days in the selected month.
+- Appliance names must not be empty.
+- Invalid or missing values must be handled safely.
+- Empty appliance lists must not cause crashes or invalid calculations.
+
+Return meaningful error messages to the frontend.
+
+Never rely exclusively on frontend validation.
+
+The backend must validate all incoming requests independently.
+
+---
+
+8. C++ CALCULATION ENGINE
+
+Use the following formula for monthly energy consumption:
+
+Monthly kWh = (Power in Watts × Quantity × Hours per Day × Days per Month) / 1000
+
+Mathematically:
+
+Monthly kWh = (W × Quantity × Hours/day × Days/month) / 1000
+
+The C++ calculation engine must calculate:
+
+1. Monthly electricity consumption for each appliance.
+2. Total monthly electricity consumption.
+3. Estimated monthly electricity cost.
+4. Cost according to the selected country's tariff structure.
+5. Applicable consumption bands or blocks.
+6. VAT and additional charges where verified and applicable.
+7. Custom-price calculations when selected.
+8. Each appliance's contribution to total consumption.
+9. The appliance with the highest electricity consumption.
+
+Preserve the intended logic of my original C++ code while improving its reliability and correctness.
+
+Review the implementation carefully, especially:
+
+- Tariff band selection.
+- Block-based billing.
+- VAT application.
+- Custom tariff handling.
+- Rounding and floating-point precision.
+- Empty result handling.
+- Invalid input handling.
+- Edge cases.
+
+Do not assume that a proportional appliance cost allocation is identical to the actual tariff calculation when progressive tariff bands are used.
+
+If appliance-level costs are allocated proportionally, clearly identify them as estimates.
+
+The total bill must be calculated using the actual selected tariff logic, not by simply adding independently calculated appliance bills if that would produce an incorrect result.
+
+---
+
+9. RESULTS AND VISUALIZATION
+
+After calculation, display a professional results dashboard.
+
+Include:
+
+Main results
+
+- Total monthly electricity consumption in kWh.
+- Estimated monthly electricity bill.
+- Selected country.
+- Currency.
+- Applied tariff.
+- Important calculation assumptions.
+
+Appliance breakdown
+
+Display a detailed table containing:
+
+- Appliance name.
+- Power rating.
+- Quantity.
+- Operating hours.
+- Operating days.
+- Monthly consumption.
+- Estimated cost or proportional cost allocation.
+
+Additional insights
+
+- Identify the appliance with the highest consumption.
+- Show each appliance's percentage contribution to total consumption.
+- Provide practical electricity-saving recommendations.
+
+Charts
+
+Create two charts:
+
+1. Bar Chart
+
+Compare the monthly electricity consumption of different appliances.
+
+2. Pie Chart
+
+Show the percentage contribution of each appliance to the total monthly consumption.
+
+Charts must use the same visual identity as the website.
+
+They must update dynamically based on the actual results returned by the C++ backend.
+
+Do not use fabricated or hardcoded chart data.
+
+---
+
+10. ELECTRICITY-SAVING TIPS
+
+Provide useful, practical recommendations based on the actual appliance data.
+
+Examples:
+
+- Highlight appliances with high power ratings.
+- Identify appliances used for long periods.
+- Suggest reducing unnecessary operating hours.
+- Provide standby power-saving advice.
+- Offer recommendations based on the highest-consuming appliance.
+
+Where possible, personalize tips according to the calculation results.
+
+Avoid generic or misleading claims.
+
+---
+
+11. DATABASE AND PROJECT STRUCTURE
+
+Use a suitable database, such as SQLite, for appliance catalog data and electricity tariff information.
+
+Design the database so that:
+
+- Tariffs can be updated.
+- Countries can be added.
+- Appliances can be added.
+- Data can be maintained without rewriting calculation functions.
+
+Do not use an in-memory database for production data that must persist across server restarts.
+
+If an in-memory database is used for testing, make that distinction clear.
+
+Create a clean project structure.
+
+A possible structure is:
+
+- src/
+  - core.hpp
+  - core.cpp
+  - main.cpp
+  - authentication.cpp
+  - authentication.hpp
+- public/
+  - index.html
+  - css/
+  - js/
+  - assets/
+- db/
+  - schema.sql
+  - seed.sql
+- private/
+  - code.txt
+  - technical.mp4
+- tests/
+  - test.cpp
+- README.md
+- CMakeLists.txt
+
+You may improve this structure if necessary.
+
+However, keep private files outside the publicly served directory.
+
+Provide all required source files and configuration files.
+
+---
+
+12. VIDEO REQUIREMENTS
+
+There are TWO required videos.
+
+Both must be actual video files in MP4 format.
+
+Do not create a video placeholder, a static image pretending to be a video, or a webpage that merely displays a video title.
+
+Both videos must be downloadable as MP4 files to a mobile phone.
+
+Use mobile-compatible video encoding and a reasonable resolution and file size while maintaining good audio and visual quality.
+
+The videos must follow the website's visual identity:
+
+- Navy Blue.
+- Baby Blue.
+- White.
+- Subtle Baby Pink accents.
+
+Use suitable transitions, readable titles, clear visuals, and professional presentation.
+
+The spoken language and scripts should follow the provided scripts.
+
+If your environment supports actual video generation, generate the MP4 files.
+
+If it does not support producing actual MP4 files, do not pretend that the videos have been created. Instead, provide the complete production-ready video assets and workflow needed to generate them, clearly identifying what remains to be produced.
+
+VIDEO 1: PUBLIC INTRODUCTORY VIDEO
+
+This video is for all website visitors.
+
+It must appear on the home page.
+
+Its purpose is to introduce the idea and purpose of the Electricity Consumption Calculator.
+
+It should be engaging, creative, simple, and easy to understand.
+
+Use the following script as the primary reference:
+
+Scene 1
+
+Visuals: Navy background with illustrations of household electrical appliances.
+
+Voiceover:
+
+"عمرك فكرت قبل كده إنت بتستهلك كهرباء قد إيه في بيتك؟ أو إيه أكتر جهاز عندك بيسحب كهرباء وبيأثر على الفاتورة؟"
+
+Scene 2
+
+Visuals: Different household appliances with simple electricity-consumption illustrations.
+
+Voiceover:
+
+"كل جهاز بنستخدمه يوميًا ليه استهلاك مختلف، وعلشان نعرف نتحكم في استهلاكنا، لازم الأول نفهمه."
+
+Scene 3
+
+Visuals: Transition to the website interface.
+
+Voiceover:
+
+"ومن هنا جات فكرة Electricity Consumption Calculator."
+
+"موقع بيساعدك تحسب استهلاك أجهزتك الكهربائية، وتعرف التكلفة الشهرية المتوقعة لاستهلاكك."
+
+Scene 4
+
+Visuals: Demonstrate selecting a country, adding appliances, and entering usage information.
+
+Voiceover:
+
+"كل اللي عليك إنك تختار الدولة، وتحدد الأجهزة اللي عندك، وتدخل قدرة كل جهاز ومدة استخدامه."
+
+"ولو جهازك مش موجود في القائمة، تقدر تضيفه بنفسك بكل سهولة."
+
+Scene 5
+
+Visuals: Show the results dashboard and charts.
+
+Voiceover:
+
+"وفي ثواني هتقدر تشوف استهلاكك الشهري، والتكلفة التقديرية، وكمان تعرف أنهي جهاز بيستهلك كهرباء أكتر من غيره."
+
+Final Scene
+
+Visuals: Professional closing screen with project identity.
+
+Voiceover:
+
+"ببساطة، الفكرة مش بس إننا نحسب استهلاك الكهرباء، لكن إننا نفهمه ونعرف نتعامل معاه بشكل أذكى."
+
+"المشروع من تصميم وتنفيذ"
+
+Roqia Osama Hassan Darwish
+
+Intelligent Systems Engineer
+
+Electricity Consumption Calculator
+
+Smart Energy. Better Living.
+
+Access requirements:
+
+- Publicly visible on the home page.
+- Playable on mobile and desktop.
+- Available as a downloadable MP4 file.
+- Use an appropriate download option that allows visitors to save the video to their phones.
+
+VIDEO 2: PRIVATE TECHNICAL PROJECT VIDEO
+
+This video is exclusively for me.
+
+It must NOT appear publicly on the home page.
+
+It must NOT be accessible to ordinary website visitors.
+
+It should explain the actual C++ implementation of the project in a creative, engaging, technically accurate way.
+
+Use the following scene structure and script as the reference.
+
+You may update technical explanations if the implementation changes, but the final video must accurately describe the actual code.
+
+Scene 1 — Creative Opening
+
+Visuals:
+Start with a creative transition showing an electricity bill or website interface transforming into code, followed by VS Code and the C++ source files.
+
+Voiceover:
+
+"عمرك فكرت استهلاك الكهرباء اللي بنشوفه في آخر الشهر بيتحسب إزاي في الخلفية؟ يعني الجهاز ده شغال كام ساعة، وبيسحب قد إيه، وليه فاتورة بتطلع برقم معين؟
+
+النهارده مش هنحكي كلام نظري عن فكرة المشروع... إحنا هننزل جوّه كود الـ C++ نفسه، ونشوف سطر بسطر إزاي الفكرة بقت calculation engine، وbackend server، وحتى protected video access ليا أنا بس على الـ website.
+
+يلا بينا ندخل جوّه الكود!"
+
+Scene 2 — Project Overview & Architecture
+
+Visuals:
+Show the project file structure, including:
+
+- src/core.hpp
+- src/main.cpp
+- db/seed.sql
+
+Zoom in on the C++ structures and backend components.
+
+Voiceover should explain:
+
+- The separation of the calculation engine from the web server.
+- The purpose of the Appliance, Block, Band, Tariff, Line, and Results structures, or their improved equivalents.
+- How the C++ backend communicates with the database and frontend.
+- The role of the HTTP server.
+- How SQLite stores the tariff and appliance data.
+
+Scene 3 — Input Validation & Unit Tests
+
+Visuals:
+Show the validation functions, API handling, and C++ unit tests.
+
+Voiceover should explain:
+
+- Month-day validation.
+- Appliance name validation.
+- Positive power rating.
+- Positive integer quantity.
+- Valid operating hours.
+- Valid operating days.
+- Error handling.
+- Empty input handling.
+- Unit testing.
+
+Scene 4 — Consumption & Tariff Calculation
+
+Visuals:
+Show the actual C++ calculation functions.
+
+Voiceover should explain:
+
+- The monthly kWh formula.
+- How the program calculates appliance consumption.
+- How the selected tariff is loaded.
+- How tariff bands and blocks are handled.
+- How VAT and additional charges are applied when appropriate.
+- How custom prices work.
+
+Show actual code and explain it clearly.
+
+Scene 5 — Aggregating Results & Smart Tips
+
+Visuals:
+Show the aggregation logic and the results returned by the API.
+
+Voiceover should explain:
+
+- Total monthly consumption.
+- Total estimated cost.
+- Each appliance's contribution.
+- Identifying the highest-consuming appliance.
+- Proportional cost allocation and its limitations.
+- How electricity-saving tips are generated.
+
+Scene 6 — Creator Authentication & Protected Technical Video
+
+Visuals:
+Show the relevant authentication and video-access code.
+
+Explain the actual security architecture used in the finished implementation.
+
+The explanation must match the final code.
+
+Discuss:
+
+- Creator identity verification.
+- Secure secret-code handling.
+- Server-side authentication.
+- Secure session management.
+- Session expiration.
+- Failed-attempt protection and rate limiting.
+- Secure access to the private MP4 video.
+- Why keeping the video outside the public directory matters.
+
+Do not expose the actual secret code, credentials, private tokens, or sensitive configuration values in the video.
+
+Do not describe an insecure implementation as secure.
+
+Scene 7 — Closing & Outro Card
+
+Visuals:
+Return to the website interface and show a professional closing card.
+
+Voiceover:
+
+"ده كان ملخص سريع ومباشر للي بيحصل جوّه كود الـ C++ في Electricity Consumption Calculator.
+
+This is just a Level 1 start—imagine what's coming next.
+
+Thank you for watching."
+
+On-screen text:
+
+Roqia Osama Hassan Darwish
+
+Intelligent Systems Engineer
+
+Project: Electricity Consumption Calculator
+
+Smart Energy. Better Living.
+
+Access requirements:
+
+- Private to the creator only.
+- Protected by real server-side authentication.
+- Never expose the video through a public static URL.
+- Do not place the secret code or authentication credentials in frontend code.
+- Provide a secure way for me to play and download the MP4 after authentication.
+- The download endpoint must enforce the same authentication requirements as the playback endpoint.
+
+---
+
+13. SECURITY REQUIREMENTS
+
+Security is a critical part of this project.
+
+The technical video and creator secret code must be protected using real server-side security.
+
+Do not rely on hiding a button, hiding a URL, or using frontend-only checks.
+
+Review the original authentication implementation and replace any weak or unsuitable mechanisms.
+
+Implement an appropriate security design, including:
+
+1. Store the secret code outside the public directory.
+2. Never expose the secret code in HTML, JavaScript, API responses, or public files.
+3. Use secure random session identifiers generated with a cryptographically secure random number generator.
+4. Store and validate sessions on the server.
+5. Support session expiration.
+6. Use appropriate secure cookies:
+   - HttpOnly.
+   - Secure in production over HTTPS.
+   - SameSite.
+7. Implement server-side rate limiting for failed authentication attempts.
+8. Return appropriate HTTP status codes.
+9. Prevent unauthorized access to the private technical video.
+10. Protect the MP4 download endpoint using the same authentication checks.
+11. Prevent directory traversal and unauthorized file access.
+12. Avoid leaking secrets in application logs or error messages.
+13. Apply appropriate CSRF protections where needed.
+14. Validate all authentication input on the backend.
+
+Do not assume that a single global session variable is sufficient for a deployed website.
+
+Support multiple visitors without mixing their sessions.
+
+Use appropriate password/secret verification practices. Do not store sensitive secrets in the frontend or in source files committed to a public repository.
+
+If the website is deployed publicly, HTTPS must be used.
+
+Security must be tested, not merely described.
+
+---
+
+14. RESPONSIVE DESIGN
+
+The website must work correctly on:
+
+- Mobile phones.
+- Tablets.
+- Laptops.
+- Desktop computers.
+
+Pay special attention to mobile usability.
+
+Ensure:
+
+- Navigation works on small screens.
+- Forms are easy to use.
+- Tables remain readable.
+- Charts resize correctly.
+- Buttons are easy to tap.
+- Video players fit mobile screens.
+- MP4 downloads work on mobile browsers.
+- Arabic RTL layouts work correctly on small screens.
+- No horizontal overflow or broken layouts.
+
+Do not simply scale down the desktop design. Create a genuinely responsive layout.
+
+---
+
+15. TESTING AND QUALITY ASSURANCE
+
+Before declaring the project complete, perform real tests.
+
+Do not claim that something works without testing it.
+
+C++ tests
+
+Test:
+
+- Monthly consumption calculations.
+- Multiple appliances.
+- Quantity calculations.
+- Tariff bands.
+- Block-based billing.
+- VAT calculations.
+- Custom prices.
+- Invalid input.
+- Empty appliance lists.
+- Edge cases.
+- Rounding and precision.
+- Zero or invalid consumption.
+- Highest-consuming appliance identification.
+
+Use known expected results to verify the calculation engine.
+
+API tests
+
+Test:
+
+- Valid calculation requests.
+- Invalid requests.
+- Missing fields.
+- Incorrect data types.
+- Empty lists.
+- Authentication endpoints.
+- Unauthorized video requests.
+- Authorized video requests.
+- Session expiration.
+- Rate limiting.
+
+Frontend tests
+
+Test:
+
+- Country selection.
+- Appliance selection.
+- Adding custom appliances.
+- Editing and deleting appliances.
+- Calculation flow.
+- Results rendering.
+- Charts.
+- Language switching.
+- Arabic RTL.
+- English LTR.
+- Mobile responsiveness.
+
+Video tests
+
+Verify:
+
+- Both videos are actual MP4 files.
+- Both videos play correctly.
+- The public introductory video is accessible to visitors.
+- The technical video is accessible only after creator authentication.
+- The technical video cannot be accessed through an unauthorized direct request.
+- The download functionality works correctly on mobile and desktop.
+- The private video is not publicly exposed.
+
+Final quality checks
+
+Test the website on:
+
+- Mobile phone screen sizes.
+- Tablet screen sizes.
+- Laptop screens.
+- Desktop screens.
+
+Fix all identified bugs before declaring the project ready.
+
+Provide a clear test report showing:
+
+- What was tested.
+- What passed.
+- What failed.
+- What was fixed.
+- Any remaining limitations.
+
+---
+
+16. DEPLOYMENT AND RUNNING THE PROJECT
+
+The project must be runnable locally and prepared for online deployment.
+
+Provide:
+
+1. Complete source code.
+2. Required dependencies.
+3. CMake configuration or equivalent build configuration.
+4. Database schema and seed data.
+5. Instructions for building the C++ backend.
+6. Instructions for running the backend.
+7. Instructions for running the frontend.
+8. A complete README.md.
+9. Environment configuration examples.
+10. Deployment instructions.
+
+The final website must be deployable online with an HTTPS link that I can share with relatives so they can try it.
+
+Do not confuse a localhost address with a publicly accessible website.
+
+If Google AI Studio supports deployment through an available service such as Cloud Run, use a suitable deployment workflow and explain the steps.
+
+If external configuration or account authorization is required, clearly tell me what I need to do.
+
+Keep private files and secrets out of public deployment assets.
+
+Ensure that the production configuration differs appropriately from local development configuration.
+
+---
+
+17. IMPLEMENTATION WORKFLOW
+
+Do not immediately generate a superficial website without understanding the provided code.
+
+Follow this workflow:
+
+Phase 1 — Analyze
+
+First, inspect all provided C++ files and scripts.
+
+Understand:
+
+- Existing structures.
+- Existing calculation logic.
+- Existing database design.
+- Existing API endpoints.
+- Existing authentication implementation.
+- Existing video-access logic.
+- Missing functionality.
+- Bugs and security vulnerabilities.
+
+Identify which parts can be preserved and which parts need improvement.
+
+Phase 2 — Architecture
+
+Before implementation, provide a concise architecture overview.
+
+Explain:
+
+- C++ backend responsibilities.
+- Frontend responsibilities.
+- Database structure.
+- API communication.
+- Authentication design.
+- Private video storage and delivery.
+- Deployment approach.
+
+Keep the explanation understandable and avoid unnecessary complexity.
+
+Phase 3 — Build
+
+Implement the complete website.
+
+Do not stop at the home page.
+
+Complete:
+
+- The calculator.
+- Country and tariff selection.
+- Appliance management.
+- C++ calculation engine.
+- API integration.
+- Results dashboard.
+- Charts.
+- Language switching.
+- Creator authentication.
+- Private technical video access.
+- Both video assets or the clearly identified production-ready assets if actual MP4 rendering is unavailable.
+
+Phase 4 — Test
+
+Run the tests described above.
+
+Fix problems rather than simply listing them.
+
+Phase 5 — Final Delivery
+
+Provide:
+
+- Complete project files.
+- A clear project structure.
+- Build and run instructions.
+- README.
+- Test report.
+- Security notes.
+- Video files or an explicit account of any video-generation limitation.
+- Deployment instructions.
+- Public HTTPS deployment link if deployment has actually succeeded.
+
+---
+
+18. IMPORTANT DEVELOPMENT RULES
+
+Follow these rules throughout the project:
+
+1. This must be a complete, working application, not a static mockup.
+2. C++ must remain responsible for the core calculation logic and essential backend functionality.
+3. Preserve the correctness of the original calculation logic while improving implementation where necessary.
+4. Do not fabricate tariff data, test results, video files, or deployment success.
+5. Do not expose private credentials or the technical video.
+6. Do not leave essential buttons or features nonfunctional.
+7. Do not use fake calculation results.
+8. Do not leave major features as placeholders.
+9. Keep the interface visually consistent.
+10. Ensure Arabic and English work throughout the application.
+11. Ensure both videos are MP4 and downloadable when actual video generation is available.
+12. Explain any limitations honestly.
+13. Prioritize correctness, security, usability, and maintainability over unnecessary visual effects.
+
+If a technical decision must be changed to make the project more reliable, make the change while preserving the project's intended functionality and C++ foundation.
+
+If something is missing from my original C++ code, complete it in C++ wherever appropriate.
+
+Do not ask me to write additional C++ code for functionality that you can reasonably implement yourself.
+
+The final objective is to deliver a professional, secure, fully functional Electricity Consumption Calculator website that demonstrates a real C++ engineering project, reflects my Level 1 engineering journey, and is ready for local use and online deployment.
+
+Begin by analyzing the provided project files and presenting the proposed architecture. Then proceed with implementation systematically.

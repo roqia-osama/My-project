@@ -1,0 +1,8 @@
+{
+  "name": "Electricity Consumption Calculator",
+  "description": "Smart Energy. Better Living. C++ electricity consumption calculator with verified regional tariffs, bilingual English/Arabic RTL interface, charts, and protected creator technical video.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
